@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier un Utilisateur</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #e0f2fe 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 460px;
+            animation: fadeUp 0.55s ease;
+        }
+
+        /* ── Back link ── */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #0369a1;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            transition: gap 0.2s;
+        }
+        .back-link:hover { gap: 10px; }
+
+        /* ── Card ── */
+        .card {
+            background: rgba(255,255,255,0.88);
+            backdrop-filter: blur(18px);
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(3, 105, 161, 0.18);
+            padding: 40px 36px;
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .card-header .icon {
+            font-size: 42px;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .card-header h1 {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #0369a1;
+        }
+        .card-header p {
+            color: #64748b;
+            font-size: 0.88rem;
+            margin-top: 4px;
+        }
+
+        /* ── User badge ── */
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border: 1.5px solid #bae6fd;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 28px;
+        }
+        .user-badge .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #0369a1);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .user-badge .info { min-width: 0; }
+        .user-badge .info .label {
+            font-size: 0.72rem;
+            color: #64748b;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .user-badge .info .value {
+            font-size: 0.97rem;
+            font-weight: 600;
+            color: #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ── Form groups ── */
+        .form-group { margin-bottom: 20px; }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 7px;
+        }
+        .input-wrapper { position: relative; }
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            pointer-events: none;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 14px 12px 40px;
+            border: 2px solid #bae6fd;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            color: #1e293b;
+            background: #f0f9ff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        input[type="text"]:focus {
+            border-color: #0ea5e9;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15);
+        }
+        input[type="text"].is-invalid {
+            border-color: #f87171;
+            background: #fff5f5;
+        }
+
+        /* ── Validation error ── */
+        .error-msg {
+            display: block;
+            font-size: 0.78rem;
+            color: #dc2626;
+            margin-top: 5px;
+            padding-left: 4px;
+        }
+
+        /* ── Buttons ── */
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .btn-cancel {
+            flex: 1;
+            padding: 13px;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .btn-cancel:hover {
+            background: #e2e8f0;
+            border-color: #cbd5e1;
+        }
+        .btn-submit {
+            flex: 2;
+            padding: 13px;
+            background: linear-gradient(135deg, #0ea5e9, #0369a1);
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(3, 105, 161, 0.35);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(3, 105, 161, 0.45);
+        }
+        .btn-submit:active { transform: translateY(0); }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(22px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="/" class="back-link">← Retour à la liste</a>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">✏️</span>
+                <h1>Modifier l'Utilisateur</h1>
+                <p>Mettez à jour les informations ci-dessous</p>
+            </div>
+
+            <!-- Badge utilisateur en cours d'édition -->
+            <div class="user-badge">
+                <div class="avatar" th:text="${#strings.substring(user.name, 0, 1).toUpperCase()}">U</div>
+                <div class="info">
+                    <div class="label">Modification en cours</div>
+                    <div class="value" th:text="${user.name}">Nom de l'utilisateur</div>
+                </div>
+            </div>
+
+            <form action="#"
+                  th:action="@{/update/{id}(id=${user.id})}"
+                  th:object="${user}"
+                  method="post">
+
+                <!-- Champ Nom -->
+                <div class="form-group">
+                    <label for="name">Nom complet</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">👤</span>
+                        <input type="text"
+                               th:field="*{name}"
+                               id="name"
+                               placeholder="Ex : Jean Dupont"
+                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                    </div>
+                    <span class="error-msg" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                </div>
+
+                <!-- Champ Email -->
+                <div class="form-group">
+                    <label for="email">Adresse e-mail</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">📧</span>
+                        <input type="text"
+                               th:field="*{email}"
+                               id="email"
+                               placeholder="Ex : jean@exemple.com"
+                               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                    </div>
+                    <span class="error-msg" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+
+                <div class="btn-row">
+                    <a href="/" class="btn-cancel">Annuler</a>
+                    <button type="submit" class="btn-submit">💾 Sauvegarder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

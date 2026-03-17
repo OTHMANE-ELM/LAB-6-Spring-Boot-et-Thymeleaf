@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Utilisateurs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #e0f2fe 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        /* ── Header ── */
+        .header {
+            text-align: center;
+            margin-bottom: 36px;
+            animation: fadeDown 0.6s ease;
+        }
+        .header .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0369a1;
+            letter-spacing: -0.5px;
+        }
+        .header p {
+            color: #64748b;
+            font-size: 0.95rem;
+            margin-top: 4px;
+        }
+
+        /* ── Card ── */
+        .card {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(16px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(3, 105, 161, 0.15);
+            width: 100%;
+            max-width: 780px;
+            padding: 32px;
+            animation: fadeUp 0.6s ease;
+        }
+
+        /* ── Toolbar ── */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .toolbar h2 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .btn-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: linear-gradient(135deg, #0ea5e9, #0369a1);
+            color: #fff;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 4px 14px rgba(3, 105, 161, 0.35);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(3, 105, 161, 0.45);
+        }
+
+        /* ── Empty state ── */
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+        .empty span { font-size: 52px; display: block; margin-bottom: 12px; }
+        .empty p { font-size: 1rem; }
+
+        /* ── Table ── */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+        thead th {
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #64748b;
+            padding: 0 16px 4px;
+        }
+        tbody tr {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: transform 0.18s, box-shadow 0.18s;
+        }
+        tbody tr:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(3, 105, 161, 0.12);
+        }
+        tbody td {
+            padding: 14px 16px;
+            font-size: 0.92rem;
+            color: #1e293b;
+            vertical-align: middle;
+        }
+        tbody td:first-child { border-radius: 12px 0 0 12px; }
+        tbody td:last-child  { border-radius: 0 12px 12px 0; }
+
+        /* ── Avatar bubble ── */
+        .avatar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #0369a1);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        .name-cell {
+            display: flex;
+            align-items: center;
+        }
+
+        /* ── Action buttons ── */
+        .actions { display: flex; gap: 8px; }
+        .btn-edit, .btn-delete {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 20px;
+            text-decoration: none;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .btn-edit {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1.5px solid #bae6fd;
+        }
+        .btn-edit:hover {
+            background: #bae6fd;
+            transform: translateY(-1px);
+        }
+        .btn-delete {
+            background: #fff0f0;
+            color: #dc2626;
+            border: 1.5px solid #fecaca;
+        }
+        .btn-delete:hover {
+            background: #fee2e2;
+            transform: translateY(-1px);
+        }
+
+        /* ── Animations ── */
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="icon">👥</div>
+        <h1>Gestion des Utilisateurs</h1>
+        <p>Consultez, modifiez et gérez vos utilisateurs</p>
+    </div>
+
+    <div class="card">
+        <div class="toolbar">
+            <h2>Liste des utilisateurs</h2>
+            <a href="/signup" class="btn-add">
+                <span>＋</span> Ajouter un utilisateur
+            </a>
+        </div>
+
+        <!-- Empty state -->
+        <div th:if="${users == null or #lists.isEmpty(users)}" class="empty">
+            <span>📭</span>
+            <p>Aucun utilisateur pour l'instant. Ajoutez-en un&nbsp;!</p>
+        </div>
+
+        <!-- Users table -->
+        <div th:if="${users != null and not #lists.isEmpty(users)}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="user : ${users}">
+                        <td>
+                            <div class="name-cell">
+                                <div class="avatar" th:text="${#strings.substring(user.name, 0, 1).toUpperCase()}">A</div>
+                                <span th:text="${user.name}">Nom</span>
+                            </div>
+                        </td>
+                        <td th:text="${user.email}">email@exemple.com</td>
+                        <td>
+                            <div class="actions">
+                                <a th:href="@{/edit/{id}(id=${user.id})}" class="btn-edit">✏️ Modifier</a>
+                                <a th:href="@{/delete/{id}(id=${user.id})}" class="btn-delete">🗑️ Supprimer</a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>
